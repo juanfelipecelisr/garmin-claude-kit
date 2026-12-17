@@ -1,0 +1,6 @@
+{
+ "sleep_goal_h": 7.5,
+ "weekly_hours_goal": 5,
+ "hard_max_pct": 20,
+ "ignore_types": ["walking"]
+}

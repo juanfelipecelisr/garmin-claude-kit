@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Status preview</title>
+<style>
+  :root { --ground:#F4F7FA; --card:#fff; --ink:#14202E; --soft:#14202EB3; --blue:#1F5FD1; --orange:#B4410A; }
+  @media (prefers-color-scheme: dark) { :root { --ground:#0E1420; --card:#1A2333; --ink:#EAF0F7; --soft:#EAF0F7B3; --blue:#6EA8FF; --orange:#FF9A5C; } }
+  body { margin:0; padding:24px; background:var(--ground); color:var(--ink); font:15px/1.4 -apple-system, system-ui, sans-serif; }
+  .card { max-width:360px; margin:auto; background:var(--card); border-radius:22px; padding:20px; box-shadow:0 2px 12px #0001; }
+  .row { display:flex; gap:16px; align-items:flex-end; }
+  .verdict { font-size:28px; font-weight:700; }
+  .cell small, .soft { color:var(--soft); font-size:13px; }
+  .cell b { display:block; }
+  h3 { font-size:17px; margin:18px 0 6px; }
+  .need { margin:6px 0; } .need b { color:var(--orange); }
+  .bars { display:flex; gap:12px; align-items:flex-end; height:90px; margin-top:8px; }
+  .bar { flex:1; background:var(--blue); border-radius:6px 6px 0 0; text-align:center; color:#fff; font-size:12px; }
+  .lbl { display:flex; gap:12px; } .lbl span { flex:1; text-align:center; color:var(--soft); font-size:12px; }
+  footer { max-width:360px; margin:12px auto; color:var(--soft); font-size:12px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="card" id="card">Loading…</div>
+<footer>Open this page next to a data.json (run <code>python3 -m http.server</code> in that folder), or it shows data.sample.json.</footer>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+async function load() {
+  for (const name of ["data.json", "data.sample.json"]) {
+    try { const r = await fetch(name, { cache: "no-store" }); if (r.ok) return r.json(); } catch (e) {}
+  }
+  return null;
+}
+load().then(d => {
+  const el = document.getElementById("card");
+  if (!d) { el.textContent = "No data.json found."; return; }
+  const s = d.state, low = s.hrvLow && s.hrv < s.hrvLow, high = s.rhrBase && s.rhr >= s.rhrBase + 5;
+  const today = new Date().toISOString().slice(0, 10);
+  const sessions = (d.plan || []).filter(p => p.kind !== "rest");
+  const next = sessions.find(p => p.date >= today) || sessions[0];
+  const max = Math.max(1, ...(d.trend || []).map(t => t.y));
+  el.innerHTML = `
+    <div class="row">
+      <div class="cell"><small>Readiness</small><div class="verdict" style="color:var(--${low || high ? "orange" : "blue"})">${low || high ? "Go easy" : "Ready"}</div></div>
+      <div class="cell"><small>HRV</small><b>${Math.round(s.hrv)} ms</b></div>
+      <div class="cell"><small>Rest HR</small><b>${Math.round(s.rhr)}</b></div>
+      <div class="cell"><small>Sleep</small><b>${s.sleep.toFixed(1)} h</b></div>
+    </div>
+    <div class="soft">${esc(d.basis)}</div>
+    <h3>Next session</h3>
+    <div>${next ? `<b>${esc(next.title)}</b> <span class="soft">${esc(next.date)} · ${next.mins} min ${esc(next.zone)}</span>` : '<span class="soft">No plan yet</span>'}</div>
+    <h3>${d.needs.length || "No"} needs now</h3>
+    ${d.needs.map(n => `<div class="need"><b>${esc(n.title)}</b> <span class="soft">${esc(n.why)}</span></div>`).join("")}
+    <h3>Hours per 4 weeks <span class="soft">· Z4–5 ${d.hard}%</span></h3>
+    <div class="bars">${(d.trend || []).map(t => `<div class="bar" style="height:${100 * t.y / max}%">${t.y}</div>`).join("")}</div>
+    <div class="lbl">${(d.trend || []).map(t => `<span>${esc(t.x)}</span>`).join("")}</div>`;
+});
+</script>
+</body>
+</html>

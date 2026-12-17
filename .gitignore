@@ -1,0 +1,19 @@
+# Your data and anything that could hold a key: never commit these
+data/
+demo-data/
+raw/
+*.csv
+widget/data.json
+plan.json
+config.json
+.env
+.env.*
+*.key
+*.token
+*secret*
+*credential*
+
+# Python and OS clutter
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,11 @@
+You refresh the data of my "Training Status" widget. Nobody watches this run: ask nothing, and stop as soon as the work is done.
+
+Widget artifact: <PASTE YOUR WIDGET'S ARTIFACT LINK HERE>
+Folder on this Mac: <PASTE THE FULL PATH OF YOUR garmin-claude-kit FOLDER HERE>
+
+1. In that folder, run: sh tools/refresh.sh
+   garmin_pull.py reads the Garmin API key from the macOS Keychain itself. Never read, print, search for or ask for the key, and do not read data/raw/.
+   If the pull fails, refresh.sh still rebuilds from the data already on disk; that is fine.
+2. Publish data/widget/data.json, unchanged, as the file data.json of the widget artifact. Change no other file of the artifact and make no other artifact.
+3. If a step fails twice, publish nothing: the widget keeps its last data and shows its age.
+4. End with one line: what you published, or why nothing.
